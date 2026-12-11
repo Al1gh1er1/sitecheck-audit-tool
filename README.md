@@ -21,6 +21,7 @@ the whole tool is one file you can read in a minute, run offline, and pipe into 
 ```bash
 node audit-site.mjs example.com            # JSON on stdout
 node audit-site.mjs example.com --text     # human readable summary
+node audit-site.mjs example.com --html     # standalone HTML report
 node audit-site.mjs example.com --ru       # Russian messages
 ```
 
@@ -45,6 +46,11 @@ const result = analyze(html, { enc: "gzip", robotsOk: true, sitemapOk: true });
 
 ## What it checks
 
+Checks come in two tiers. **Issues** are defects: each one costs 8 points. **Notes** are
+observations worth fixing but not defects: they are reported and cost nothing.
+
+### Issues (score impact)
+
 | Check | Severity | What to fix |
 |---|---|---|
 | `title-missing` | error | Add a keyword-focused `<title>` |
@@ -59,12 +65,32 @@ const result = analyze(html, { enc: "gzip", robotsOk: true, sitemapOk: true });
 | `img-alt` | warning | Add `alt` to images |
 | `robots-txt` | warning | Add `/robots.txt` |
 | `sitemap-xml` | warning | Add `/sitemap.xml` |
+| `lang-missing` | warning | Set `lang` on the `<html>` element |
+| `mixed-content` | warning | Serve every asset over https |
+| `jsonld-invalid` | warning | Fix the JSON-LD block |
+| `form-labels` | warning | Add a label or `aria-label` to every field |
+
+### Notes (no score impact)
+
+| Note | Observation |
+|---|---|
+| `og-image-missing` | No OpenGraph image for link previews |
+| `twitter-card-missing` | No Twitter card |
+| `structured-data-missing` | No JSON-LD markup for rich results |
+| `hreflang-missing` | No `hreflang` annotations |
+| `security-headers` | Missing HSTS / CSP / X-Frame-Options / X-Content-Type-Options / Referrer-Policy |
+| `img-dimensions` | Images without `width`/`height` (layout shift risk) |
+| `blocking-scripts` | More than four render-blocking scripts |
+| `iframe-title` | Iframes without a `title` |
+| `deprecated-tags` | `<font>`, `<center>`, `<marquee>` and friends |
+| `viewport-zoom` | Viewport blocks zoom (accessibility) |
 
 ## Scoring
 
-**100 points minus 8 per finding, floored at 0.** The rule is identical for every check, so scores
-are comparable between sites and between runs. The JSON output carries the per-finding severity,
-message and fix, so a report can be generated without re-implementing the logic.
+**100 points minus 8 per issue, floored at 0.** The rule is identical for every issue, so scores
+are comparable between sites and between runs. Notes never change the score. The JSON output
+carries the per-finding severity, message and fix, so a report can be generated without
+re-implementing the logic. `--html` renders the same data as a standalone report page.
 
 ```json
 {
@@ -75,6 +101,9 @@ message and fix, so a report can be generated without re-implementing the logic.
   "issues": [["No meta description", "Add a 120-160 char description"]],
   "findings": [
     { "id": "meta-description", "severity": "error", "message": "No meta description", "fix": "Add a 120-160 char description" }
+  ],
+  "notes": [
+    { "id": "og-image-missing", "severity": "info", "message": "No OpenGraph image", "fix": "Add og:image for link previews" }
   ],
   "good": ["Title length is fine"],
   "bytes": 18422,
@@ -88,8 +117,8 @@ message and fix, so a report can be generated without re-implementing the logic.
 npm test
 ```
 
-Six tests cover the scoring rule, every check, both locales, the text formatter, and a live audit
-against a local HTTP server (fixtures, no external network).
+Sixteen tests cover the scoring rule, both tiers, every check family, both locales, the text and
+HTML formatters, and a live audit against a local HTTP server (fixtures, no external network).
 
 ## Use it responsibly
 
@@ -98,10 +127,10 @@ permission to review, and do not run it at scale against third-party infrastruct
 
 ## Roadmap
 
-- [ ] OpenGraph and Twitter card checks
-- [ ] JSON-LD / structured data validation
-- [ ] `hreflang` and `lang` attribute checks
-- [ ] HTML report output (`--html`)
+- [x] OpenGraph / Twitter card / structured data / hreflang / lang checks
+- [x] Security headers, image dimensions, render-blocking scripts, deprecated tags
+- [x] HTML report output (`--html`)
+- [ ] Lighthouse-style metrics (LCP, CLS, TBT) without a headless browser
 - [ ] npm publish
 
 ## License
