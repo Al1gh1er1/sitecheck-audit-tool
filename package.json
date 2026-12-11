@@ -1,0 +1,21 @@
+{
+  "name": "sitecheck-audit-tool",
+  "version": "0.2.0",
+  "description": "Fast technical website audit: speed and SEO issues, scored 0-100, ready to send as a report.",
+  "type": "module",
+  "bin": { "sitecheck": "audit-site.mjs" },
+  "main": "audit-site.mjs",
+  "exports": { ".": "./audit-site.mjs" },
+  "files": ["audit-site.mjs", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test tests/audit.test.mjs",
+    "audit": "node audit-site.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["seo", "audit", "website", "performance", "technical-seo", "report", "cli", "site-audit"],
+  "author": "Al1gh1er1",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Al1gh1er1/sitecheck-audit-tool.git" },
+  "bugs": { "url": "https://github.com/Al1gh1er1/sitecheck-audit-tool/issues" },
+  "homepage": "https://github.com/Al1gh1er1/sitecheck-audit-tool#readme"
+}
