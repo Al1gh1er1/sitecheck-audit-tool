@@ -1,5 +1,8 @@
 # SiteCheck - open-source website audit tool
 
+![banner](docs/banner.png)
+
+
 Fast technical audit of a website: **speed and SEO issues, scored 0-100, ready to send as a report**.
 One command, no accounts, no API keys, no dependencies beyond Node.js.
 
